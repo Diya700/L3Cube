@@ -253,6 +253,43 @@ class ChunkingTests(unittest.TestCase):
         self.assertIsNotNone(chunks[1].preceding_context)
         self.assertIsNone(chunks[1].following_context)
 
+    def test_context_injector_fallback_keeps_complete_neighbor_sentence_across_paragraphs(self) -> None:
+        source = "First paragraph sentence. Following paragraph sentence."
+        following = Sentence(
+            sentence_id="s2",
+            text="Following paragraph sentence.",
+            paragraph_id="p2",
+            section_id="s2",
+            sentence_index=1,
+            char_start=source.index("Following"),
+            char_end=len(source),
+        )
+        drafts = [
+            ChunkDraft("section", "p1", "First paragraph sentence."),
+            ChunkDraft(
+                "section",
+                "p2",
+                "Following paragraph sentence.",
+                sentences=[following],
+                source_start=following.char_start,
+                source_end=following.char_end,
+            ),
+        ]
+
+        chunks = OverlapInjector().inject(
+            drafts,
+            WhitespaceTokenizer(),
+            overlap_tokens=1,
+            max_tokens=20,
+            document_text=source,
+        )
+
+        self.assertEqual(
+            chunks[0].following_context,
+            "Following paragraph sentence.",
+        )
+        self.assertNotIn("⁇", chunks[0].following_context or "")
+
     def test_chunk_contexts_are_exact_source_sentence_substrings(self) -> None:
         source = " ".join(
             "Sentence{}.".format(index) for index in range(1, 41)
