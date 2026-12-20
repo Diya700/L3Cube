@@ -332,6 +332,21 @@ class OverlapInjector:
                 document_text,
                 preceding=False,
             )
+
+            if document_text is not None:
+                if preceding_context is None:
+                    preceding_context = self._fallback_sentence_context(
+                        drafts[index - 1] if index else None,
+                        document_text,
+                        preceding=True,
+                    )
+                if following_context is None:
+                    following_context = self._fallback_sentence_context(
+                        drafts[index + 1] if index + 1 < len(drafts) else None,
+                        document_text,
+                        preceding=False,
+                    )
+
             while self._combined_count(tokenizer, preceding_context, draft.src_text, following_context) > max_tokens:
                 if preceding_context is not None:
                     preceding_context = None
@@ -397,6 +412,21 @@ class OverlapInjector:
             return None
         candidate = " ".join(reversed(selected_words)) if preceding else " ".join(selected_words)
         return candidate if candidate in draft.src_text else None
+
+    @staticmethod
+    def _fallback_sentence_context(
+        draft: Optional[ChunkDraft],
+        document_text: str,
+        preceding: bool,
+    ) -> Optional[str]:
+        """Return one complete neighboring sentence after overlap limits reject it."""
+        if draft is None or not draft.sentences:
+            return None
+        sentence = draft.sentences[-1] if preceding else draft.sentences[0]
+        candidate = document_text[sentence.char_start:sentence.char_end]
+        if candidate not in draft.src_text:
+            return None
+        return candidate
 
     @staticmethod
     def _content_count(tokenizer: TextTokenizer, text: str) -> int:

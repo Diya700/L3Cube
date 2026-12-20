@@ -4,7 +4,6 @@ from .chunking import IndicTrans2Tokenizer, chunk_document
 from .models import (
     CodeSwitchFlag,
     DocumentRecord,
-    Entity,
     LanguageDetection,
     Paragraph,
     PreprocessedDocument,
@@ -12,6 +11,7 @@ from .models import (
     TranslationChunk,
 )
 from .pipeline import TranslationChunkQueue, run_preprocessing_pipeline
+from .database import SQLiteChunkStore
 from .preprocessing import preprocess_document
 
 from .reconstructor import reconstruct_document, save_document
@@ -23,7 +23,6 @@ __all__ = [
     "ChunkTranslator",
     "CodeSwitchFlag",
     "DocumentRecord",
-    "Entity",
     "IndicTrans2Tokenizer",
     "LanguageDetection",
     "Paragraph",
@@ -31,6 +30,7 @@ __all__ = [
     "Sentence",
     "TranslationChunk",
     "TranslationChunkQueue",
+    "SQLiteChunkStore",
     "chunk_document",
     "preprocess_document",
     "reconstruct_document",
