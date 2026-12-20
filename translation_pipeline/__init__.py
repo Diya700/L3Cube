@@ -14,7 +14,13 @@ from .models import (
 from .pipeline import TranslationChunkQueue, run_preprocessing_pipeline
 from .preprocessing import preprocess_document
 
+from .reconstructor import reconstruct_document, save_document
+from .translation_orchestrator import translate_chunks
+from .translator import ChunkTranslation, ChunkTranslator, OpenRouterTranslator, OllamaTranslator 
+
 __all__ = [
+    "ChunkTranslation",
+    "ChunkTranslator",
     "CodeSwitchFlag",
     "DocumentRecord",
     "Entity",
@@ -27,5 +33,10 @@ __all__ = [
     "TranslationChunkQueue",
     "chunk_document",
     "preprocess_document",
+    "reconstruct_document",
     "run_preprocessing_pipeline",
+    "save_document",
+    "translate_chunks",
+    "OpenRouterTranslator",
+    "OllamaTranslator"
 ]
